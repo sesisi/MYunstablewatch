@@ -937,7 +937,7 @@ async function loadChannel(ch){
   const out=[];let page='';
   do{
     const r=await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId='+UPLOADS[ch]+'&key='+YT_KEY+(page?'&pageToken='+page:''));
-    if(!r.ok)throw new Error(r.status);
+    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status+' '+m)}
     const d=await r.json();
     d.items.forEach(({snippet:x})=>{if(x.videoOwnerChannelId)out.push([ch,x.resourceId.videoId,x.title])});
     page=d.nextPageToken||'';
@@ -951,7 +951,11 @@ async function loadChannel(ch){
   try{
     const list=(await Promise.all(Object.keys(UPLOADS).map(loadChannel))).flat();
     save('tumvideo',{time:Date.now(),list});addVideos(list);render();
-  }catch(e){toast('Videolar yüklenemedi. API anahtarını kontrol et.');setTimeout(()=>$('toast').hidden=true,6000)}
+  }catch(e){
+    const p=el('p','Videolar yüklenemedi: '+e.message);
+    p.style.cssText='padding:14px;border:2px solid #ff3d5a;border-radius:10px;overflow-wrap:anywhere';
+    $('grid').before(p);
+  }
 })();
 </script>
 </body>
