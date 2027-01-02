@@ -1,0 +1,39 @@
+name: Update video catalogue
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-video-catalogue
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Test catalogue updater
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Fetch and merge channel uploads
+        run: python scripts/update_videos.py
+      - name: Commit catalogue changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json
+          if git diff --cached --quiet; then
+            echo "No new videos to publish."
+            exit 0
+          fi
+          git commit -m "Update video catalogue"
+          git push
