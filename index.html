@@ -442,11 +442,12 @@ draw=function(){
   const q=$('search').value.toLocaleLowerCase('en');
   const viewKey=channel+'\u0000'+q;
   if(viewKey!==lastViewKey){visibleCount=12;lastViewKey=viewKey}
-  const list=V.filter(v=>(channel==='Tümü'||inList(v))&&(v[0]+' '+v[2]).toLocaleLowerCase('en').includes(q));
+  const list=V.filter(v=>(channel==='Tümü'?v[0]!=='Eklenen':inList(v))&&(v[0]+' '+v[2]).toLocaleLowerCase('en').includes(q));
   if(channel==='Geçmiş')list.sort((a,b)=>hist.indexOf(a[1])-hist.indexOf(b[1]));
   if(sort.value)list.sort((a,b)=>sort.value==='az'?a[2].localeCompare(b[2]):a[0].localeCompare(b[0]));
   const shown=list.slice(0,visibleCount);
   $('grid').replaceChildren(...shown.map(card));
+  $('grid').dataset.totalCount=list.length;
   $('empty').textContent=channel==='Shorts'
     ?'Bu kanalların herkese açık akışları Shorts videolarını ayırt etmiyor. Doğrulanmış Shorts kaynağı olmadığı için liste gösterilemiyor.'
     :'Video bulunamadı. Başka bir kelime dene veya "Tümü"ne bas.';
@@ -656,7 +657,7 @@ draw=function(){
     const v=V.find(x=>x[1]===w.dataset.id);
     if(all&&v[0]==='Eklenen')w.remove();
   });
-  if(all){const n=$('grid').children.length;document.querySelector('main h2').textContent='Tüm videolar ('+n+')';$('empty').hidden=n>0}
+  if(all){const n=Number($('grid').dataset.totalCount);document.querySelector('main h2').textContent='Tüm videolar ('+n+')';$('empty').hidden=n>0}
   if(prog[V[0][1]])$('hero').hidden=true;
   addedGrid.replaceChildren(...mine.map(card));
   added.hidden=!mine.length||!$('player').hidden;
